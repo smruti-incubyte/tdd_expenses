@@ -1,0 +1,69 @@
+# Bee Context — Expenses
+
+## Project Snapshot
+
+- Greenfield Flutter app (`tdd_expenses`), SDK `^3.11.4`.
+- Only `lib/main.dart` (default counter app) and `test/widget_test.dart` exist.
+- No prior architecture, no DI framework, no firebase deps yet.
+- Architecture target: **Clean Architecture + TDD** per the `flutter-clean-tdd` skill.
+
+## Triage
+
+- **Feature:** Expenses
+- **Size:** FEATURE
+- **Risk:** MODERATE
+- **Greenfield:** yes (architecture being established by this feature)
+
+## Domain Decisions (developer-confirmed)
+
+- **Entities:** `Expense`, `ExpenseDetail`, `Person`, `Type`.
+- **Expense fields:** `person`, `type`, `description`, `dateTime`, `amount` (+ optional `id`).
+- **ExpenseDetail fields:** same as `Expense` (person, type, description, dateTime, amount) — represents a single expense fetched by id. v1 keeps the shape identical to `Expense`; can diverge later if it grows resolved metadata.
+- **Person fields:** `id` + `name` only.
+- **Type fields:** `id` + `name` only.
+- **Reads (v1):** collection-only — `getExpense`, `getPerson`, `getType` return lists. `getExpenseDetail` is the by-id read.
+- **Auth/ownership:** keep the **domain layer auth-agnostic**. Per-user isolation is a data-layer concern — Firestore collections are scoped by Firebase Auth `user_id` (collection name = the user id). Domain entities and use cases do NOT carry `userId`.
+
+## Use Cases (domain)
+
+- `CreateExpense(ExpenseEntity)` → `void`
+- `GetExpense(NoParams)` → `List<ExpenseEntity>`
+- `DeleteExpense(id)` → `void`
+- `GetExpenseDetail(id)` → `ExpenseDetailEntity`
+- `CreatePerson(PersonEntity)` → `void`
+- `GetPerson(NoParams)` → `List<PersonEntity>`
+- `DeletePerson(id)` → `void`
+- `CreateType(TypeEntity)` → `void`
+- `GetType(NoParams)` → `List<TypeEntity>`
+- `DeleteType(id)` → `void`
+
+## Repository Contracts (domain)
+
+- `ExpenseRepository`: `createExpense`, `getExpense`, `deleteExpense`, `getExpenseDetail`
+- `PersonRepository`: `createPerson`, `getPerson`, `deletePerson`
+- `TypeRepository`: `createType`, `getType`, `deleteType`
+
+## Data Layer (out of scope for first slice — captured for later)
+
+- Firebase Firestore as the remote datasource.
+- Per-user collections: collection path uses Firebase Auth `user_id` as the root segment.
+- Models extend entities and add `fromJson` / `toJson` / `fromEntity` / `toEntity`.
+- Repository impls translate entity ↔ model at the boundary.
+
+## Out of Scope (this run)
+
+- Authentication (Sign-in with Google) — explicitly NOT part of the data layer in this feature; will be a separate concern.
+- Presentation layer (BLoC + screens) — comes after data layer is in place.
+- Reporting, filters, sorting beyond what use cases above describe.
+
+## Testing Strategy (TDD)
+
+- **Domain tests first.** Each use case is tested against `MockRepository` (mockito).
+- One `*_domain_test.dart` per repository area: expense, person, type.
+- `@GenerateMocks` co-located in the test file. Mocks regenerated via `dart run build_runner build`.
+- Verify: use case delegates to the right repository method with the right args; passes through return values; `verifyNoMoreInteractions` for write paths.
+- Data-layer and presentation-layer tests come in later phases.
+
+## UI-involved
+
+- No (this run is domain-only).
