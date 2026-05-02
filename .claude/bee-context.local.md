@@ -43,18 +43,28 @@
 - `CategoryRepository`: `createCategory`, `getCategory`, `deleteCategory`
 - `SubcategoryRepository`: `createSubcategory`, `getSubcategory`, `deleteSubcategory`
 
-## Data Layer (out of scope for first slice — captured for later)
+## Data Layer (Phase 2 — Firebase Data Connect)
 
-- Firebase Firestore as the remote datasource.
-- Per-user collections: collection path uses Firebase Auth `user_id` as the root segment.
-- Models extend entities and add `fromJson` / `toJson` / `fromEntity` / `toEntity`.
-- Repository impls translate entity ↔ model at the boundary.
+- **Backend:** Firebase Data Connect (Postgres). FDC emulator runs locally on `127.0.0.1:9399` and is used in dev (`kDebugMode`); never in tests.
+- **Per-user isolation:** server-side via `userId: String! @default(expr: "auth.uid")` on every table + `@auth(level: USER)` on every operation. Domain entities and use cases stay auth-agnostic.
+- **Schema:** three tables — `Category`, `Subcategory`, `Expense`. `Expense` has FKs to `Category` and `Subcategory`. `Subcategory` is flat (no FK to `Category`) per developer decision.
+- **Connector:** new `dataconnect/expenses/` connector replaces the bundled movies/reviews demo; generated Dart in `lib/dataconnect_generated/`. Connector class: `ExpensesConnector`.
+- **List filtering:** single `ListExpenses($categoryId, $subcategoryId, $from, $to)` with all-optional `_and`-composed `where`. Domain `GetExpenseFilters` is translated by the repository impl into these four nullable args.
+- **Models:** extend entities, add `fromJson` / `toJson` / `fromEntity` / `toEntity`. Models serialise FK entities as ids (e.g. `categoryId`).
+- **Datasources:** `*_data_connect_service.dart` per area; thin wrapper around `ExpensesConnector`. Methods accept/return models. Mocked in repository-impl tests.
+- **Repository impls:** convert entity↔model at the boundary; one impl per domain repository contract.
+
+## Slice Order (Phase 2)
+
+- Slice 4 — Category data layer (also owns the FDC plumbing prelude: cleanup demo, write schema, write expenses connector, regenerate, add `data_connect_service.dart`).
+- Slice 5 — Subcategory data layer.
+- Slice 6 — Expense data layer.
 
 ## Out of Scope (this run)
 
-- Authentication (Sign-in with Google) — explicitly NOT part of the data layer in this feature; will be a separate concern.
 - Presentation layer (BLoC + screens) — comes after data layer is in place.
-- Reporting, filters, sorting beyond what use cases above describe.
+- Reporting, sorting, search beyond the existing filter shape.
+- Production project wiring (no prod project yet; emulator only).
 
 ## Testing Strategy (TDD)
 
