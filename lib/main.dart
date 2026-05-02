@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:tdd_expenses/core/services/auth_service.dart';
+import 'package:tdd_expenses/features/auth/login_screen.dart';
 
 void main() {
   runApp(const MyApp());
@@ -117,6 +119,33 @@ class _MyHomePageState extends State<MyHomePage> {
         tooltip: 'Increment',
         child: const Icon(Icons.add),
       ),
+    );
+  }
+}
+
+class AuthWrapper extends StatelessWidget {
+  const AuthWrapper({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final authService = AuthService();
+
+    return StreamBuilder(
+      stream: authService.authStateChanges,
+      builder: (context, snapshot) {
+        if (snapshot.connectionState == ConnectionState.waiting) {
+          return const Scaffold(
+            body: Center(child: CircularProgressIndicator()),
+          );
+        }
+        // Show ChoresListScreen if user is signed in, otherwise show LoginScreen
+        if (snapshot.hasData) {
+          // return const ExpensesListScreen();
+        } else {
+          return const LoginScreen();
+        }
+        return const Scaffold(body: Center(child: CircularProgressIndicator()));
+      },
     );
   }
 }

@@ -3,18 +3,23 @@ import 'package:equatable/equatable.dart';
 import '../entities/category_entity.dart';
 import '../entities/expense_detail_entity.dart';
 import '../entities/expense_entity.dart';
-import '../entities/type_entity.dart';
+import '../entities/subcategory_entity.dart';
 
 class GetExpenseFilters extends Equatable {
   final CategoryEntity? category;
-  final TypeEntity? type;
+  final SubcategoryEntity? subcategory;
   final DateTime? from;
   final DateTime? to;
 
-  const GetExpenseFilters({this.category, this.type, this.from, this.to});
+  const GetExpenseFilters({
+    this.category,
+    this.subcategory,
+    this.from,
+    this.to,
+  });
 
   @override
-  List<Object?> get props => [category, type, from, to];
+  List<Object?> get props => [category, subcategory, from, to];
 }
 
 abstract class ExpenseRepository {

@@ -16,32 +16,32 @@
 
 ## Domain Decisions (developer-confirmed)
 
-- **Entities:** `Expense`, `ExpenseDetail`, `Category`, `Type`.
-- **Expense fields:** `category`, `type`, `description`, `dateTime`, `amount` (+ optional `id`).
-- **ExpenseDetail fields:** same as `Expense` (category, type, description, dateTime, amount) — represents a single expense fetched by id. v1 keeps the shape identical to `Expense`; can diverge later if it grows resolved metadata.
+- **Entities:** `Expense`, `ExpenseDetail`, `Category`, `Subcategory`.
+- **Expense fields:** `category`, `subcategory`, `description`, `dateTime`, `amount` (+ optional `id`).
+- **ExpenseDetail fields:** same as `Expense` (category, subcategory, description, dateTime, amount) — represents a single expense fetched by id. v1 keeps the shape identical to `Expense`; can diverge later if it grows resolved metadata.
 - **Category fields:** `id` + `name` only.
-- **Type fields:** `id` + `name` only.
-- **Reads (v1):** collection-only — `getCategory`, `getType` return lists. `getExpense(filters)` returns a list and accepts optional `category` + `type` + `dateTime` (from/to) filters so the Firestore impl can translate them into queries. `getExpenseDetail(id)` is the by-id read.
+- **Subcategory fields:** `id` + `name` only.
+- **Reads (v1):** collection-only — `getCategory`, `getSubcategory` return lists. `getExpense(filters)` returns a list and accepts optional `category` + `subcategory` + `dateTime` (from/to) filters so the Firestore impl can translate them into queries. `getExpenseDetail(id)` is the by-id read.
 - **Auth/ownership:** keep the **domain layer auth-agnostic**. Per-user isolation is a data-layer concern — Firestore collections are scoped by Firebase Auth `user_id` (collection name = the user id). Domain entities and use cases do NOT carry `userId`.
 
 ## Use Cases (domain)
 
 - `CreateExpense(ExpenseEntity)` → `void`
-- `GetExpense(GetExpenseFilters)` → `List<ExpenseEntity>` — filters: `category?`, `type?`, `from?`, `to?` (all optional)
+- `GetExpense(GetExpenseFilters)` → `List<ExpenseEntity>` — filters: `category?`, `subcategory?`, `from?`, `to?` (all optional)
 - `DeleteExpense(id)` → `void`
 - `GetExpenseDetail(id)` → `ExpenseDetailEntity`
 - `CreateCategory(CategoryEntity)` → `void`
 - `GetCategory(NoParams)` → `List<CategoryEntity>`
 - `DeleteCategory(id)` → `void`
-- `CreateType(TypeEntity)` → `void`
-- `GetType(NoParams)` → `List<TypeEntity>`
-- `DeleteType(id)` → `void`
+- `CreateSubcategory(SubcategoryEntity)` → `void`
+- `GetSubcategory(NoParams)` → `List<SubcategoryEntity>`
+- `DeleteSubcategory(id)` → `void`
 
 ## Repository Contracts (domain)
 
 - `ExpenseRepository`: `createExpense`, `getExpense`, `deleteExpense`, `getExpenseDetail`
 - `CategoryRepository`: `createCategory`, `getCategory`, `deleteCategory`
-- `TypeRepository`: `createType`, `getType`, `deleteType`
+- `SubcategoryRepository`: `createSubcategory`, `getSubcategory`, `deleteSubcategory`
 
 ## Data Layer (out of scope for first slice — captured for later)
 
@@ -59,7 +59,7 @@
 ## Testing Strategy (TDD)
 
 - **Domain tests first.** Each use case is tested against `MockRepository` (mockito).
-- One `*_domain_test.dart` per repository area: expense, category, type.
+- One `*_domain_test.dart` per repository area: expense, category, subcategory.
 - `@GenerateMocks` co-located in the test file. Mocks regenerated via `dart run build_runner build`.
 - Verify: use case delegates to the right repository method with the right args; passes through return values; `verifyNoMoreInteractions` for write paths.
 - Data-layer and presentation-layer tests come in later phases.

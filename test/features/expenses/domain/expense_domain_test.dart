@@ -6,7 +6,7 @@ import 'package:tdd_expenses/core/usecase/usecase.dart';
 import 'package:tdd_expenses/features/expenses/domain/entities/category_entity.dart';
 import 'package:tdd_expenses/features/expenses/domain/entities/expense_detail_entity.dart';
 import 'package:tdd_expenses/features/expenses/domain/entities/expense_entity.dart';
-import 'package:tdd_expenses/features/expenses/domain/entities/type_entity.dart';
+import 'package:tdd_expenses/features/expenses/domain/entities/subcategory_entity.dart';
 import 'package:tdd_expenses/features/expenses/domain/repositories/expense_repository.dart';
 import 'package:tdd_expenses/features/expenses/domain/usecases/create_expense.dart';
 import 'package:tdd_expenses/features/expenses/domain/usecases/delete_expense.dart';
@@ -20,11 +20,11 @@ void main() {
   late MockExpenseRepository mockRepo;
 
   const tCategory = CategoryEntity(id: 'c1', name: 'Food');
-  const tType = TypeEntity(id: 't1', name: 'Debit');
+  const tSubcategory = SubcategoryEntity(id: 's1', name: 'Lunch');
   final tExpense = ExpenseEntity(
     id: 'e1',
     category: tCategory,
-    type: tType,
+    subcategory: tSubcategory,
     description: 'Lunch',
     dateTime: DateTime(2026, 4, 29, 13, 0),
     amount: 250.0,
@@ -32,7 +32,7 @@ void main() {
   final tExpenseDetail = ExpenseDetailEntity(
     id: 'e1',
     category: tCategory,
-    type: tType,
+    subcategory: tSubcategory,
     description: 'Lunch',
     dateTime: DateTime(2026, 4, 29, 13, 0),
     amount: 250.0,
@@ -82,8 +82,8 @@ void main() {
       verifyNoMoreInteractions(mockRepo);
     });
 
-    test('forwards a type-only filter', () async {
-      const filters = GetExpenseFilters(type: tType);
+    test('forwards a subcategory-only filter', () async {
+      const filters = GetExpenseFilters(subcategory: tSubcategory);
       when(mockRepo.getExpense(filters))
           .thenAnswer((_) async => [tExpense]);
 
@@ -111,10 +111,11 @@ void main() {
       verifyNoMoreInteractions(mockRepo);
     });
 
-    test('forwards a combined category + type + date-range filter', () async {
+    test('forwards a combined category + subcategory + date-range filter',
+        () async {
       final filters = GetExpenseFilters(
         category: tCategory,
-        type: tType,
+        subcategory: tSubcategory,
         from: DateTime(2026, 4, 1),
         to: DateTime(2026, 4, 30),
       );
