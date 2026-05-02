@@ -5,11 +5,11 @@ risk: "MODERATE"
 discovery: "not done"
 design_brief: ""
 boundaries: ""
-current_phase: "spec drafted"
-phase_spec: "docs/specs/expenses-domain-spec.md — pending confirmation"
+current_phase: "slice 1 verified"
+phase_spec: "docs/specs/expenses-domain-spec.md — confirmed"
 architecture: "Clean Architecture (feature-based) + TDD with mockito — domain layer first"
 tdd_plan: "not yet written"
-current_slice: ""
+current_slice: "Slice 2 — coding"
 ---
 
 # Bee State
@@ -25,16 +25,16 @@ Risk: MODERATE
 not done
 
 ## Current Phase
-spec drafted
+slice 1 verified
 
 ## Phase Spec
-docs/specs/expenses-domain-spec.md — pending confirmation
+docs/specs/expenses-domain-spec.md — confirmed
 
 ## Architecture
 Clean Architecture (feature-based) + TDD with mockito — domain layer first
 
 ## Current Slice
-
+Slice 2 — coding
 
 ## TDD Plan
 not yet written
@@ -43,4 +43,6 @@ not yet written
 n/a
 
 ## Slice Progress
-
+Slice 1: done
+Slice 2: pending
+Slice 3: pending
